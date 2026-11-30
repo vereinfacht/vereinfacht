@@ -121,6 +121,7 @@
 
     --shadow-tableItems:
         0 4px 30px 0 rgba(0, 0, 0, 0.07), inset 0 0 3px 0 rgba(255, 255, 255, 1);
+    --shadow-dropdown: 0 0 20px 0 rgba(0, 0, 0, 0.1);
 
     --drop-shadow-display: 0px 4px 6px rgba(0, 0, 0, 0.3);
 
