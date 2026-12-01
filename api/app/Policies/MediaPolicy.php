@@ -53,7 +53,9 @@ class MediaPolicy
             return $user->id === $media->club_id;
         }
 
-        return $user->can('update media') && $media->club_id === getPermissionsTeamId();
+        return $user->can('update media')
+            && $media->club_id === getPermissionsTeamId()
+            && $this->canUpdateParent($user, $media);
     }
 
     /**
@@ -65,7 +67,22 @@ class MediaPolicy
             return $user->id === $media->club_id;
         }
 
-        return $user->can('delete media') && $media->club_id === getPermissionsTeamId();
+        return $user->can('delete media')
+            && $media->club_id === getPermissionsTeamId()
+            && $this->canUpdateParent($user, $media);
+    }
+
+    /**
+     * Changing an attachment counts as changing the record it is attached to.
+     * Pending uploads may only be touched by their uploader.
+     */
+    private function canUpdateParent(User $user, Media $media): bool
+    {
+        if ($media->isTemporaryUpload()) {
+            return $media->wasUploadedBy($user);
+        }
+
+        return $media->model !== null && $user->can('update', $media->model);
     }
 
     /**

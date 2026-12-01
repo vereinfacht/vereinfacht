@@ -2,6 +2,7 @@
 
 namespace App\JsonApi\V1\Receipts;
 
+use App\Rules\ClaimableMedia;
 use Illuminate\Validation\Rule;
 use LaravelJsonApi\Validation\Rule as JsonApiRule;
 use LaravelJsonApi\Laravel\Http\Requests\ResourceRequest;
@@ -22,7 +23,7 @@ class ReceiptRequest extends ResourceRequest
             'financeContact' => [JsonApiRule::toOne()],
             'taxAccount' => [JsonApiRule::toOne()],
             'transactions' => [JsonApiRule::toMany()],
-            'media' => [JsonApiRule::toMany()],
+            'media' => [JsonApiRule::toMany(), new ClaimableMedia($this->model())],
         ];
     }
 }
