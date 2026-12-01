@@ -1,8 +1,10 @@
+import type { ReactNode } from 'react';
+
 import Empty from '@/app/components/Empty';
 import Text from '@/app/components/Text/Text';
 
 interface Props {
-    value?: number | string;
+    value?: ReactNode;
 }
 
 export default function DefaultField({ value }: Props) {

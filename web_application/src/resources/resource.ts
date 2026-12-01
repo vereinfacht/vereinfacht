@@ -1,4 +1,5 @@
 import { TMediaDeserialized } from '@/types/resources';
+import type { ReactNode } from 'react';
 
 export type ResourceName =
     | 'members'
@@ -20,7 +21,7 @@ export type DefaultDetailFieldDef<T> = {
     label?: string;
     help?: string;
     value?: number | string;
-    formatValue?: (value: string | number) => string | number;
+    formatValue?: (value: string | number) => ReactNode;
 };
 
 export interface SimpleDetailFieldDef<T> extends DefaultDetailFieldDef<T> {

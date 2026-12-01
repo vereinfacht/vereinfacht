@@ -7,6 +7,7 @@ import { auth } from '@/utils/auth';
 import { redirect } from 'next/navigation';
 import EditButton from '../components/EditButton';
 import DetailField from '../components/Fields/DetailField';
+import { TextLink } from '@/app/components/TextLink';
 
 interface Props {
     params: LocalizedPageParams;
@@ -100,8 +101,19 @@ export default async function ClubPage({ params }: Props) {
         {
             attribute: 'taxAccountChartSource',
             label: t('club.tax_account_chart_source.label'),
-            type: 'html',
-            formatValue: () => t.raw('club.tax_account_chart_source.content'),
+            formatValue: () =>
+                t.rich('club.tax_account_chart_source.content', {
+                    githubLink: (chunks) => (
+                        <TextLink href="https://github.com/spritelite/SKR03/">
+                            {chunks}
+                        </TextLink>
+                    ),
+                    datevLink: (chunks) => (
+                        <TextLink href="https://www.datev.de/web/de/shop/produkt-details/kontenrahmen-datev-skr-03-11174">
+                            {chunks}
+                        </TextLink>
+                    ),
+                }),
         },
         {
             attribute: 'membershipStartCycleType',

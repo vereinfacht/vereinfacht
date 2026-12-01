@@ -150,7 +150,7 @@
             "label": "Tax account group"
         },
         "tax_account_chart_source": {
-            "content": "SKR03 by spritelite <a class=\"text-blue-500\" href=\"https://github.com/spritelite/SKR03/\">https://github.com/spritelite/SKR03/</a> with the goal of mapping the underlying Standard Chart of Accounts 03 <a class=\"text-blue-500\" href=\"https://www.datev.de/web/de/shop/produkt-details/kontenrahmen-datev-skr-03-11174\">https://www.datev.de/web/de/shop/produkt-details/kontenrahmen-datev-skr-03-11174</a>.",
+            "content": "SKR03 by spritelite <githubLink>https://github.com/spritelite/SKR03/</githubLink> with the goal of mapping the underlying Standard Chart of Accounts 03 <datevLink>https://www.datev.de/web/de/shop/produkt-details/kontenrahmen-datev-skr-03-11174</datevLink>.",
             "label": "Source of the tax account groups"
         },
         "title": {
@@ -777,7 +777,7 @@
         "account_number": {
             "label": "Account number"
         },
-        "custom_hint": "Here you can only manage custom tax accounts. Predefined accounts from the chart of accounts cannot be viewed, edited, or deleted. {link} Here you can find the sources for the predefined tax accounts.",
+        "custom_hint": "Here you can only manage custom tax accounts. Predefined accounts from the chart of accounts cannot be viewed, edited, or deleted. <link> Here </link>  you can find the sources for the predefined tax accounts.",
         "description": {
             "help": "Description of the tax account.",
             "label": "Description"
