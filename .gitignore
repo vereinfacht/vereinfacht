@@ -19,3 +19,4 @@ yarn-error.log
 docker-compose.override.yml
 /storage/logs/*
 /public/storage
+/storage/app/public/

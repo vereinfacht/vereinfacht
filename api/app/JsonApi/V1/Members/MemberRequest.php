@@ -6,6 +6,7 @@ use App\Enums\GenderOptionEnum;
 use App\Enums\MemberStatusEnum;
 use App\Models\Club;
 use App\Models\Membership;
+use App\Rules\ClaimableMedia;
 use App\Rules\MembershipHasCapacityRule;
 use Illuminate\Validation\Rule;
 use LaravelJsonApi\Laravel\Http\Requests\ResourceRequest;
@@ -59,6 +60,7 @@ class MemberRequest extends ResourceRequest
             'divisions.*.id' => [
                 Rule::in($possibleDivisions),
             ],
+            'media' => [JsonApiRule::toMany(), new ClaimableMedia($this->model())],
         ];
     }
 }

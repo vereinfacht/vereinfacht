@@ -27,7 +27,7 @@ use App\Http\Controllers\Api\V1\StatementController as V1StatementController;
 Route::middleware(['auth:sanctum', ChangeLocaleFromHeader::class])
     ->prefix('v1')
     ->group(function () {
-        Route::post('upload/media', [MediaController::class, 'upload']);
+        Route::post('upload/media', [MediaController::class, 'upload'])->middleware('throttle:30,1');
         Route::get('media/{media}/download', [MediaController::class, 'download'])->name('media.download');
         Route::get('media/{media}/preview', [MediaController::class, 'preview'])->name('media.preview');
         Route::post('import/statements', [StatementController::class, 'import']);

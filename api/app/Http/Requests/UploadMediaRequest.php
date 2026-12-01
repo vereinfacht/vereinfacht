@@ -28,10 +28,17 @@ class UploadMediaRequest extends FormRequest
      */
     public function rules(): array
     {
+        $fileRules = ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:10240'];
+
+        // Guard the synchronous preview conversion against huge-dimension images.
+        if (str_starts_with((string) $this->file('file')?->getMimeType(), 'image/')) {
+            $fileRules[] = 'dimensions:max_width=10000,max_height=10000';
+        }
+
         return [
             'collectionName' => ['required', 'string', 'in:receipts,members'],
-            'clubId' => ['required', 'integer', 'exists:clubs,id'],
-            'file' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf'],
+            'clubId' => ['sometimes', 'integer'],
+            'file' => $fileRules,
         ];
     }
 }

@@ -4,6 +4,7 @@ namespace App\JsonApi\V1;
 
 use App\Models\Club;
 use App\Models\User;
+use App\Actions\Media\ClaimUploadedMedia;
 use App\Models\Member;
 use App\Models\PaymentPeriod;
 use App\Models\Receipt;
@@ -89,6 +90,11 @@ class Server extends BaseServer
         });
     }
 
+    /**
+     * Attaches uploaded media referenced in the request to the saved model.
+     * Only media uploaded by the current user for the current club is claimed,
+     * and any invalid reference aborts the save (the save runs in a transaction).
+     */
     protected static function handleMediaAttachment(Model $model): void
     {
         $request = request();
@@ -97,26 +103,11 @@ class Server extends BaseServer
             return;
         }
 
-        $mediaData = $request->input('data.relationships.media.data', []);
-
-        if (empty($mediaData)) {
-            return;
-        }
-
-        $mediaIds = collect($mediaData)
+        $mediaIds = collect($request->input('data.relationships.media.data', []))
             ->pluck('id')
-            ->filter()
-            ->unique()
-            ->values();
+            ->all();
 
-        foreach ($mediaIds as $id) {
-            $media = \Spatie\MediaLibrary\MediaCollections\Models\Media::find($id);
-            if ($media && (!$media->model_type || $media->model_type === 'App\\Models\\TemporaryUpload')) {
-                $media->model_type = get_class($model);
-                $media->model_id = $model->id;
-                $media->save();
-            }
-        }
+        ClaimUploadedMedia::execute($mediaIds, $model, getPermissionsTeamId(), Auth::user());
     }
 
     protected static function handleClubAssociation(Model $model)
