@@ -16,6 +16,7 @@ import IconTrash from '/public/svg/trash.svg';
 import IconEmpty from '/public/svg/empty.svg';
 import { Button } from '@/app/components/ui/button';
 import { User } from 'lucide-react';
+import { TextLink } from '@/app/components/TextLink';
 
 import {
     Combobox,
@@ -333,7 +334,6 @@ export default function Examples() {
                         </Button>
                     </div>
                 </div>
-
                 <TextInput
                     id="text-input"
                     label="TextInput"
@@ -401,6 +401,41 @@ export default function Examples() {
                             </ComboboxList>
                         </ComboboxContent>
                     </Combobox>
+                </div>
+
+                {/* links */}
+                <div className="flex flex-row gap-1">
+                    <TextLink href="/example">Link</TextLink>
+
+                    <TextLink href="/example" size="sm">
+                        Link
+                    </TextLink>
+                    <p>|</p>
+
+                    <TextLink href="/example" variant="bold">
+                        Link
+                    </TextLink>
+
+                    <TextLink href="/example" variant="bold" size="sm">
+                        Link
+                    </TextLink>
+                    <p>|</p>
+
+                    <TextLink href="/example" external>
+                        Link
+                    </TextLink>
+
+                    <TextLink href="/example" size="sm" external>
+                        Link
+                    </TextLink>
+                    <p>|</p>
+                    <TextLink href="/example" variant="bold" external>
+                        Link
+                    </TextLink>
+
+                    <TextLink href="/example" variant="bold" size="sm" external>
+                        Link
+                    </TextLink>
                 </div>
             </div>
         </>
