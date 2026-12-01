@@ -229,7 +229,7 @@ function PaginationEllipsis({
 
                             onClick={() => onSelectPage(page)}
                             className={cn(
-                                'text-textPrimary data-highlighted:bg-bgSurfaceSolidMuted pz-3 cursor-poi ter focus-visible:ring-borderFocus hover:text-textHover focus-visible:text-textLink flex w-full items-start justify-start rounded-xl py-3 pr-12 text-start text-base hover:cursor-pointer focus-visible:rounded-sm focus-visible:bg-transparent! focus-visible:ring-1',
+                                'text-textPrimary data-highlighted:bg-btnTertiaryHover pz-3 cursor-poi ter focus-visible:ring-borderFocus focus-visible:bg-btnTertiaryHover hover:bg-btnTertiaryHover ! flex w-full items-start justify-start rounded-xl py-3 pr-12 text-start text-base hover:cursor-pointer focus-visible:rounded-sm focus-visible:ring-1',
                             )}
 
                             data-cy={`table-pagination-button-${page}`}
