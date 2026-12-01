@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use Tests\TestCase;
 use App\Models\Club;
 use App\Models\User;
+use Spatie\Permission\Models\Role;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 
 class UserTest extends TestCase
@@ -227,5 +228,84 @@ class UserTest extends TestCase
                     ]
                 ]
             ]);
+    }
+
+    public function test_admin_cannot_create_user_with_super_admin_role(): void
+    {
+        [$club, $user] = $this->setupClubAndAdmin();
+        $requestData = $this->createUserRequestData($club);
+        $superAdminRoleId = (string) Role::where('name', 'super admin')->value('id');
+        $requestData['data']['relationships']['roles']['data'] = [
+            ['type' => 'roles', 'id' => $superAdminRoleId],
+        ];
+
+        $response = $this
+            ->actingAs($user)
+            ->jsonApi()
+            ->expects('users')
+            ->withData($requestData['data'])
+            ->post('/api/v1/users');
+
+        $response->assertStatus(422);
+        $this->assertDatabaseMissing('users', ['email' => 'john.doe@example.com']);
+    }
+
+    public function test_admin_cannot_update_user_with_super_admin_role(): void
+    {
+        [$club, $user] = $this->setupClubAndAdmin();
+        $requestData = $this->createUserRequestData($club);
+
+        $userId = $this
+            ->actingAs($user)
+            ->jsonApi()
+            ->expects('users')
+            ->withData($requestData['data'])
+            ->post('/api/v1/users')
+            ->json('data.id');
+
+        $superAdminRoleId = (string) Role::where('name', 'super admin')->value('id');
+        $updateRequestData = [
+            'data' => [
+                'type' => 'users',
+                'id' => $userId,
+                'attributes' => [
+                    'name' => 'John Doe',
+                    'email' => 'john.doe@example.com',
+                    'preferredLocale' => 'de'
+                ],
+                'relationships' => [
+                    'roles' => [
+                        'data' => [
+                            ['type' => 'roles', 'id' => $superAdminRoleId],
+                        ]
+                    ]
+                ]
+            ]
+        ];
+
+        $this
+            ->actingAs($user)
+            ->jsonApi()
+            ->expects('users')
+            ->withData($updateRequestData['data'])
+            ->patch("/api/v1/users/{$userId}")
+            ->assertStatus(422);
+
+        $this->assertFalse(User::find($userId)->hasRole('super admin'));
+    }
+
+    public function test_super_admin_role_is_not_listed_in_roles(): void
+    {
+        [$club, $user] = $this->setupClubAndAdmin();
+
+        $response = $this
+            ->actingAs($user)
+            ->jsonApi()
+            ->expects('roles')
+            ->get('/api/v1/roles');
+
+        $response->assertOk();
+        $this->assertNotContains('super admin', collect($response->json('data'))->pluck('attributes.name')->all());
+        $this->assertContains('club admin', collect($response->json('data'))->pluck('attributes.name')->all());
     }
 }
