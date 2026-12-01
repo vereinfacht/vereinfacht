@@ -34,6 +34,7 @@ class AdminPanelProvider extends PanelProvider
             ->authGuard('web')
             ->viteTheme('resources/css/filament/admin/theme.css')
             ->tenant(Club::class)
+            ->searchableTenantMenu()
             ->login()
             ->defaultThemeMode(ThemeMode::Light)
             ->brandLogo(fn() => view('filament.admin.logo'))
