@@ -57,30 +57,62 @@ function ComboboxInput({
     disabled = false,
     showTrigger = true,
     showClear = false,
+    triggerPosition = 'inline-end',
+    triggerLabel,
+    clearLabel,
     ...props
 }: ComboboxPrimitive.Input.Props & {
     showTrigger?: boolean;
     showClear?: boolean;
+    triggerPosition?: 'inline-start' | 'inline-end';
+    triggerLabel?: string;
+    clearLabel?: string;
 }) {
     return (
         <InputGroup className={cn('w-full', className)}>
-            <ComboboxPrimitive.Input
-                render={<InputGroupInput disabled={disabled} />}
-                {...props}
-            />
-            <InputGroupAddon align="inline-end">
-                {showTrigger && (
+            {showTrigger && triggerPosition === 'inline-start' && (
+                <InputGroupAddon align="inline-start">
                     <InputGroupButton
                         size="icon-xs"
                         variant="tertiaryGray"
                         render={<ComboboxTrigger />}
+                        aria-label={triggerLabel}
                         data-slot="input-group-button"
-                        className="group-has-data-[slot=combobox-clear]/input-group:hidden"
                         disabled={disabled}
                     />
-                )}
-                {showClear && <ComboboxClear disabled={disabled} />}
-            </InputGroupAddon>
+                </InputGroupAddon>
+            )}
+
+            <ComboboxPrimitive.Input
+                disabled={disabled}
+                render={<InputGroupInput disabled={disabled} />}
+                {...props}
+            />
+
+            {(showClear ||
+                (showTrigger && triggerPosition === 'inline-end')) && (
+                <InputGroupAddon align="inline-end">
+                    {showTrigger && triggerPosition === 'inline-end' && (
+                        <InputGroupButton
+                            size="icon-xs"
+                            variant="tertiaryGray"
+                            render={<ComboboxTrigger />}
+                            aria-label={triggerLabel}
+                            data-slot="input-group-button"
+                            className="group-has-data-[slot=combobox-clear]/input-group:hidden"
+                            disabled={disabled}
+                        />
+                    )}
+
+                    {showClear && (
+                        <ComboboxClear
+                            aria-label={clearLabel}
+                            disabled={disabled}
+                        />
+                    )}
+                </InputGroupAddon>
+            )}
+
             {children}
         </InputGroup>
     );
@@ -113,7 +145,7 @@ function ComboboxContent({
                     data-slot="combobox-content"
                     data-chips={!!anchor}
                     className={cn(
-                        'data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 border-borderDefault w-(--anchor-width) overflow-hidden rounded-lg border bg-white shadow-md transition-all duration-100',
+                        'group/combobox-content data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 border-borderDefault w-(--anchor-width) overflow-hidden rounded-lg border bg-white shadow-md transition-all duration-100',
                         className,
                     )}
                     {...props}

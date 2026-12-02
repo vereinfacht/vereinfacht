@@ -17,6 +17,7 @@ import IconEmpty from '/public/svg/empty.svg';
 import { Button } from '@/app/components/ui/button';
 import { User } from 'lucide-react';
 import { Checkbox } from './ui/checkbox';
+import { Dropdown } from './Input/Dropdown';
 
 import {
     Combobox,
@@ -42,6 +43,7 @@ export default function Examples() {
     const t = useTranslations();
     const [sections, setSections] = useState<Record<string, any>[]>([]);
     const btnClass = 'flex flex-row items-center gap-4';
+    const labelClass = 'text-textPrimary text-sm font-bold';
 
     const [value, setValue] = useState<(typeof sportsOptions)[number] | null>(
         null,
@@ -363,15 +365,15 @@ export default function Examples() {
                         },
                     ]}
                 />
+                {/* combobox */}
                 <div className="w-full max-w-lg space-y-1.5 p-4">
                     <label
                         htmlFor="sports-combobox"
                         className="text-textPrimary flex items-center gap-2 text-sm font-bold"
                     >
                         <User className="size-4 stroke-[2.5]" />
-                        <span>Ursa Gentry</span>
+                        <span>Combobox</span>
                     </label>
-
                     <Combobox
                         items={sportsOptions}
                         value={value}
@@ -402,11 +404,51 @@ export default function Examples() {
                             </ComboboxList>
                         </ComboboxContent>
                     </Combobox>
+
+                    {/* dropdown */}
+                    <label className={labelClass}>
+                        <span>Dropdown - Single Select</span>
+                    </label>
+                    <Dropdown items={sportsOptions} />
+                    <Dropdown
+                        items={sportsOptions}
+                        placeholder="Sportart auswählen"
+                        action={{
+                            label: 'Sportart erstellen',
+                            onClick: () => console.log('Create new clicked'),
+                        }}
+                    />
+                    <label className={labelClass}>
+                        <span>Dropdown - Multi Select</span>
+                    </label>
+                    <Dropdown items={sportsOptions} multiple />
+                    <Dropdown
+                        items={sportsOptions}
+                        multiple
+                        action={{
+                            label: 'Sportart erstellen',
+                            onClick: () => console.log('Create new clicked'),
+                        }}
+                    />
+                    <label className={labelClass}>
+                        <span>Dropdown - No Entries</span>
+                    </label>
+                    <Dropdown items={[]} />
+                </div>
+
+                {/* checkbox */}
+                <div>
+                    <label className={labelClass}>
+                        <span>Checkbox</span>
+                    </label>
+                    <Checkbox />
+                    <label className={labelClass}>
+                        <span>Checkbox - Disabled</span>
+                    </label>
+                    <Checkbox disabled />
+                    <Checkbox defaultChecked disabled />
                 </div>
             </div>
-            <Checkbox />
-            <Checkbox disabled />
-            <Checkbox defaultChecked disabled />
         </>
     );
 }
