@@ -81,11 +81,20 @@ class User extends Authenticatable implements FilamentUser, HasLocalePreference,
 
     public function getTenants(Panel $panel): Collection
     {
+        // Super admins see every club, regardless of their club-scoped roles.
+        if ($this->isSuperAdmin()) {
+            return Club::all();
+        }
+
         return $this->clubs;
     }
 
     public function canAccessTenant(Model $tenant): bool
     {
+        if ($this->isSuperAdmin()) {
+            return true;
+        }
+
         return $this->clubs()->whereKey($tenant)->exists();
     }
 

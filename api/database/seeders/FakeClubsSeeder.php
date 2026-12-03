@@ -24,7 +24,7 @@ class FakeClubsSeeder extends Seeder
      */
     public function run(): void
     {
-        Club::factory(5)
+        Club::factory(10)
             ->hasDivisions(5)
             ->hasMembershipTypes(3)
             ->create()

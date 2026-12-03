@@ -47,6 +47,40 @@ class ClubTest extends TestCase
         $response->assertFetchedMany($clubs);
     }
 
+    public function test_super_admin_sees_and_can_access_all_clubs_as_tenants(): void
+    {
+        $user = User::factory()->create();
+        $assignedClub = Club::factory()->create();
+        $otherClub = Club::factory()->create();
+
+        setPermissionsTeamId($assignedClub);
+        $user->assignRole('super admin');
+
+        $panel = \Filament\Facades\Filament::getPanel('admin');
+
+        $tenantIds = collect($user->getTenants($panel))->pluck('id');
+        $this->assertTrue($tenantIds->contains($assignedClub->id));
+        $this->assertTrue($tenantIds->contains($otherClub->id));
+        $this->assertTrue($user->canAccessTenant($otherClub));
+    }
+
+    public function test_non_super_admin_only_sees_assigned_clubs_as_tenants(): void
+    {
+        $user = User::factory()->create();
+        $assignedClub = Club::factory()->create();
+        $otherClub = Club::factory()->create();
+
+        setPermissionsTeamId($assignedClub);
+        $user->assignRole('club admin');
+
+        $panel = \Filament\Facades\Filament::getPanel('admin');
+
+        $tenantIds = collect($user->getTenants($panel))->pluck('id');
+        $this->assertTrue($tenantIds->contains($assignedClub->id));
+        $this->assertFalse($tenantIds->contains($otherClub->id));
+        $this->assertFalse($user->canAccessTenant($otherClub));
+    }
+
     public function test_super_admin_can_get_clubs_filtered_by_slug(): void
     {
         $user = User::factory()->create();
