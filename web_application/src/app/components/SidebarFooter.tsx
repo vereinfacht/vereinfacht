@@ -3,6 +3,7 @@ import { useTranslations } from 'next-intl';
 
 import Link from 'next/link';
 import Text from '@/app/components/Text/Text';
+import { TextLink } from './TextLink';
 
 export default function SidebarFooter() {
     const t = useTranslations();
@@ -22,21 +23,25 @@ export default function SidebarFooter() {
             </div>
 
             <div className="flex flex-row items-center">
-                <a
+                <TextLink
+                    className="text-textSecondary hover:text-slate-600"
                     href="https://vereinfacht.digital/impressum"
                     target="_blank"
-                    className="underline transition-colors hover:text-slate-600"
+                    size="sm"
                 >
-                    <Text className="text-sm">{t('general.imprint')}</Text>
-                </a>
+                    {t('general.imprint')}
+                </TextLink>
+
                 <span className="px-2">&bull;</span>
-                <a
+
+                <TextLink
+                    className="text-textSecondary hover:text-slate-600"
                     href="https://vereinfacht.digital/datenschutz"
                     target="_blank"
-                    className="underline transition-colors hover:text-slate-600"
+                    size="sm"
                 >
-                    <Text className="text-sm">{t('general.privacy')}</Text>
-                </a>
+                    {t('general.privacy')}
+                </TextLink>
             </div>
         </footer>
     );

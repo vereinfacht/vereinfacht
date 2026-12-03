@@ -11,6 +11,7 @@ import {
 import { deserialize, DocumentObject } from 'jsonapi-fractal';
 import TaxAccountsTable from './_components/tax-accounts-table';
 import TableToolbarActions from '../components/TableToolbarActions';
+import { TextLink } from '@/app/components/TextLink';
 
 async function getTaxAccountsFromApi(params: ListTaxAccountSearchParamsType) {
     const response = await listTaxAccounts({
@@ -40,10 +41,13 @@ export default async function Page({ searchParams }: WithSearchParams) {
             <MessageBox
                 className="col-span-2 mb-4"
                 preset="hint"
-                message={t('tax_account.custom_hint', {
-                    link: `<a href="/admin/club#taxAccountChartSource" class="underline">`,
+                message={t.rich('tax_account.custom_hint', {
+                    link: (chunks) => (
+                        <TextLink href="/admin/club#taxAccountChartSource">
+                            {chunks}
+                        </TextLink>
+                    ),
                 })}
-                allowHtml={true}
             />
             <TaxAccountsTable
                 taxAccounts={taxAccounts}

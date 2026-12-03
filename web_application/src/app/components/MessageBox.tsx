@@ -1,7 +1,8 @@
 import Text from '@/app/components/Text/Text';
+import type { ReactNode } from 'react';
 
 export interface MessageBoxProps {
-    message: string;
+    message: ReactNode;
     preset?: keyof typeof presets;
     className?: string;
     allowHtml?: boolean;
@@ -30,7 +31,7 @@ export default function MessageBox({
             ].join(' ')}
             data-cy={`message-box-` + preset}
         >
-            {allowHtml ? (
+            {allowHtml && typeof message === 'string' ? (
                 <Text>
                     <span
                         dangerouslySetInnerHTML={{

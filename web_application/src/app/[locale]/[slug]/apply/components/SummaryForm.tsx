@@ -19,6 +19,7 @@ import ConfirmButton from './Buttons/ConfirmButton';
 import IconPerson from '/public/svg/person.svg';
 import TextAreaInput from '@/app/components/Input/TextAreaInput';
 import CostSummary from './CostSummary/CostSummary';
+import { TextLink } from '@/app/components/TextLink';
 
 interface SummaryFormProps {
     club: Club;
@@ -90,7 +91,8 @@ export default function SummaryForm({ club }: SummaryFormProps) {
                             <div>
                                 <div className="mb-auto flex h-12 items-center justify-between">
                                     <Text preset="label">
-                                        {t('application.summary.label.your_membership',
+                                        {t(
+                                            'application.summary.label.your_membership',
                                         )}
                                     </Text>
                                     <Edit onClick={() => tabs.goToTab(0)} />
@@ -105,7 +107,8 @@ export default function SummaryForm({ club }: SummaryFormProps) {
                         </div>
                         <div className="flex-1 space-y-4 md:mt-12">
                             <DataDisplay
-                                label={t('application.summary.label.start_of_membership',
+                                label={t(
+                                    'application.summary.label.start_of_membership',
                                 )}
                                 onEdit={() => tabs.goToTab(3)}
                             >
@@ -159,7 +162,8 @@ export default function SummaryForm({ club }: SummaryFormProps) {
                                     {members[0].zipCode} {members[0].city}
                                 </Text>
                                 <Text className="leading-tight">
-                                    {t(`contact.country_options.${members[0].country}`,
+                                    {t(
+                                        `contact.country_options.${members[0].country}`,
                                     )}
                                 </Text>
                             </DataDisplay>
@@ -189,38 +193,32 @@ export default function SummaryForm({ club }: SummaryFormProps) {
                             required
                             defaultValue={clubTermsAccepted}
                         >
-                            {t.rich(
-                                'application.summary.checkbox.club_terms',
-                                {
-                                    constitutionLink: (chunks) => (
-                                        <a
-                                            href={club.constitutionUrl}
-                                            className="hover:text-primary-500 underline"
-                                            target="_blank"
-                                        >
-                                            {chunks}
-                                        </a>
-                                    ),
-                                    contributionLink: (chunks) => (
-                                        <a
-                                            href={club.contributionStatementUrl}
-                                            className="hover:text-primary-500 underline"
-                                            target="_blank"
-                                        >
-                                            {chunks}
-                                        </a>
-                                    ),
-                                    privacyLink: (chunks) => (
-                                        <a
-                                            href={club.privacyStatementUrl}
-                                            className="hover:text-primary-500 underline"
-                                            target="_blank"
-                                        >
-                                            {chunks}
-                                        </a>
-                                    ),
-                                },
-                            )}
+                            {t.rich('application.summary.checkbox.club_terms', {
+                                constitutionLink: (chunks) => (
+                                    <TextLink
+                                        href={club.constitutionUrl}
+                                        target="_blank"
+                                    >
+                                        {chunks}
+                                    </TextLink>
+                                ),
+                                contributionLink: (chunks) => (
+                                    <TextLink
+                                        href={club.contributionStatementUrl}
+                                        target="_blank"
+                                    >
+                                        {chunks}
+                                    </TextLink>
+                                ),
+                                privacyLink: (chunks) => (
+                                    <TextLink
+                                        href={club.privacyStatementUrl}
+                                        target="_blank"
+                                    >
+                                        {chunks}
+                                    </TextLink>
+                                ),
+                            })}
                         </Checkbox>
                         <Checkbox
                             id="vereinfacht-terms-accepted"
