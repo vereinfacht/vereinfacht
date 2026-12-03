@@ -436,7 +436,10 @@
         "title": "Titel",
         "updated_at": "Aktualisiert am",
         "view": "ansehen",
-        "yes": "ja"
+        "yes": "ja",
+        "no_entries": "Keine Einträge vorhanden",
+        "no_results": "Keine Ergebnisse gefunden",
+        "try_another_search_term": "Versuchen Sie einen anderen Suchbegriff."
     },
     "media": {
         "title": {

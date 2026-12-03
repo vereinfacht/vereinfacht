@@ -2,9 +2,10 @@
 
 namespace App\Jobs;
 
+use App\Models\Media;
+use App\Models\TemporaryUpload;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
-use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 class CleanupMedia implements ShouldQueue
 {
@@ -19,7 +20,7 @@ class CleanupMedia implements ShouldQueue
     {
         // Delete temporary uploads older than 24 hours
         Media::where('created_at', '<', now()->subDay())
-            ->where('model_type', 'App\Models\TemporaryUpload')
+            ->where('model_type', TemporaryUpload::class)
             ->each(function (Media $media) {
                 $media->delete();
             });

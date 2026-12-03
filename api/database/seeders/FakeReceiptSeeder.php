@@ -104,7 +104,7 @@ class FakeReceiptSeeder extends Seeder
                     $receipt->addMedia($filePath)
                         ->withProperties(['club_id' => $receipt->club_id])
                         ->preservingOriginal()
-                        ->toMediaCollection('receipts', 'public');
+                        ->toMediaCollection('receipts');
                 }
             }
         });

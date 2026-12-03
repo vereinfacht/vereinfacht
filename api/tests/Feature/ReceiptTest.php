@@ -9,6 +9,8 @@ use App\Models\Receipt;
 use App\Models\TaxAccount;
 use App\Models\FinanceContact;
 use App\Models\TemporaryUpload;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 
 class ReceiptTest extends TestCase
@@ -67,7 +69,10 @@ class ReceiptTest extends TestCase
             'conversions_disk' => 'private',
             'size' => 1024,
             'manipulations' => [],
-            'custom_properties' => [],
+            'custom_properties' => [
+                'uploaded_by_type' => Club::class,
+                'uploaded_by_id' => $club->id,
+            ],
             'generated_conversions' => [],
             'responsive_images' => [],
             'club_id' => $club->id,
@@ -191,5 +196,117 @@ class ReceiptTest extends TestCase
         $this->assertEquals($media->id, $receipt->media()->first()->id);
         $this->assertEquals(Receipt::class, $media->model_type);
         $this->assertEquals($receipt->id, $media->model_id);
+    }
+
+    private function createTemporaryMedia(Club $club, Model $uploader): Media
+    {
+        return Media::create([
+            'model_type' => TemporaryUpload::class,
+            'model_id' => 0,
+            'uuid' => \Illuminate\Support\Str::uuid(),
+            'collection_name' => 'receipts',
+            'name' => 'receipt',
+            'file_name' => 'receipt.pdf',
+            'mime_type' => 'application/pdf',
+            'disk' => 'private',
+            'conversions_disk' => 'private',
+            'size' => 1024,
+            'manipulations' => [],
+            'custom_properties' => [
+                'uploaded_by_type' => get_class($uploader),
+                'uploaded_by_id' => $uploader->getKey(),
+            ],
+            'generated_conversions' => [],
+            'responsive_images' => [],
+            'club_id' => $club->id,
+        ]);
+    }
+
+    private function createReceiptPayload(Club $club, array $mediaIds, string $reference): array
+    {
+        $financeContact = FinanceContact::factory()->create(['club_id' => $club->id]);
+        $taxAccount = TaxAccount::factory()->create(['club_id' => $club->id]);
+
+        return [
+            'type' => 'receipts',
+            'attributes' => [
+                'referenceNumber' => $reference,
+                'receiptType' => 'expense',
+                'bookingDate' => '2026-01-15',
+                'amount' => '100.00',
+            ],
+            'relationships' => [
+                'club' => ['data' => ['type' => 'clubs', 'id' => (string) $club->id]],
+                'financeContact' => ['data' => ['type' => 'finance-contacts', 'id' => (string) $financeContact->id]],
+                'taxAccount' => ['data' => ['type' => 'tax-accounts', 'id' => (string) $taxAccount->id]],
+                'media' => [
+                    'data' => array_map(
+                        fn($id) => ['type' => 'media', 'id' => (string) $id],
+                        $mediaIds,
+                    ),
+                ],
+            ],
+        ];
+    }
+
+    public function test_cannot_claim_media_uploaded_by_another_club(): void
+    {
+        $club = Club::factory()->create();
+        $otherClub = Club::factory()->create();
+        $foreignMedia = $this->createTemporaryMedia($otherClub, $otherClub);
+
+        $this
+            ->actingAs($club)
+            ->jsonApi()
+            ->expects('receipts')
+            ->withData($this->createReceiptPayload($club, [$foreignMedia->id], 'CLAIM-1'))
+            ->post('/api/v1/receipts')
+            ->assertStatus(422);
+
+        $this->assertEquals(TemporaryUpload::class, $foreignMedia->fresh()->model_type);
+        $this->assertFalse(Receipt::where('reference_number', 'CLAIM-1')->exists());
+    }
+
+    public function test_cannot_claim_media_uploaded_by_another_user_of_same_club(): void
+    {
+        $club = Club::factory()->create();
+        $uploader = User::factory()->create();
+        $claimer = User::factory()->create();
+
+        setPermissionsTeamId($club);
+        $uploader->assignRole('club admin');
+        $claimer->assignRole('club admin');
+
+        $media = $this->createTemporaryMedia($club, $uploader);
+
+        $this
+            ->actingAs($claimer)
+            ->jsonApi()
+            ->expects('receipts')
+            ->withData($this->createReceiptPayload($club, [$media->id], 'CLAIM-2'))
+            ->post('/api/v1/receipts')
+            ->assertStatus(422);
+
+        $this->assertEquals(TemporaryUpload::class, $media->fresh()->model_type);
+        $this->assertFalse(Receipt::where('reference_number', 'CLAIM-2')->exists());
+    }
+
+    public function test_cannot_claim_media_already_attached_to_another_receipt(): void
+    {
+        $club = Club::factory()->create();
+        $otherReceipt = Receipt::factory()->create(['club_id' => $club->id]);
+        $media = $this->createTemporaryMedia($club, $club);
+        $media->update(['model_type' => Receipt::class, 'model_id' => $otherReceipt->id]);
+
+        $this
+            ->actingAs($club)
+            ->jsonApi()
+            ->expects('receipts')
+            ->withData($this->createReceiptPayload($club, [$media->id], 'CLAIM-3'))
+            ->post('/api/v1/receipts')
+            ->assertStatus(422);
+
+        $this->assertEquals($otherReceipt->id, $media->fresh()->model_id);
+        $this->assertFalse(Receipt::where('reference_number', 'CLAIM-3')->exists());
     }
 }
