@@ -740,7 +740,6 @@
     "role": {
         "club admin": "Admin",
         "club treasurer": "Kassenwart",
-        "super admin": "Super Admin",
         "title": {
             "label": "Rolle",
             "one": "Rolle",

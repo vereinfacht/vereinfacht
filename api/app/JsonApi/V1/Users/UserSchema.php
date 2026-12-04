@@ -66,9 +66,7 @@ class UserSchema extends Schema
 
     public function indexQuery(?Request $request, Builder $query): Builder
     {
-        return $query->whereDoesntHave('roles', function (Builder $query) {
-            $query->where('name', 'super admin');
-        });
+        return $query->where('users.is_super_admin', false);
     }
 
     public function includePaths(): array

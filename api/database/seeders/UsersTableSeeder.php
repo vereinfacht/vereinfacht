@@ -9,8 +9,9 @@ class UsersTableSeeder extends Seeder
 {
     public function run(): void
     {
-        User::factory()->create([
-            'email' => 'hello@vereinfacht.digital',
-        ]);
+        User::factory()
+            ->create(['email' => 'hello@vereinfacht.digital'])
+            ->forceFill(['is_super_admin' => true])
+            ->save();
     }
 }

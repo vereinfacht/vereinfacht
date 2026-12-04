@@ -17,6 +17,7 @@ use App\Models\FinanceAccount;
 use App\Models\FinanceContact;
 use App\Models\MembershipType;
 use App\Models\Scopes\ClubScope;
+use App\Models\DivisionMembershipType;
 use App\JsonApi\V1\Clubs\ClubSchema;
 use App\JsonApi\V1\Roles\RoleSchema;
 use App\JsonApi\V1\Users\UserSchema;
@@ -127,9 +128,11 @@ class Server extends BaseServer
             return $model->club()->associate(getPermissionsTeamId());
         }
 
-        // currently only used for club form and should be handled in another way
-        if (!$club && $user->hasRole('super admin')) {
-            return $model->club()->associate($user->current_club_id);
+        if (!$club) {
+            throw new JsonApiException(Error::fromArray([
+                'status' => 422,
+                'detail' => 'A club relationship is required to save this resource.',
+            ]));
         }
 
         throw new JsonApiException(Error::fromArray([
@@ -184,5 +187,6 @@ class Server extends BaseServer
         Statement::addGlobalScope(new ClubScope);
         PaymentPeriod::addGlobalScope(new ClubScope);
         TaxAccount::addGlobalScope(new ClubScope);
+        DivisionMembershipType::addGlobalScope(new ClubScope);
     }
 }

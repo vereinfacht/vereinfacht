@@ -17,6 +17,6 @@ while ! nc -z database 3306; do
 done
 echo "DB is ready"
 sleep 1
-php /var/www/html/artisan migrate --force
+php /var/www/html/artisan migrate --force --isolated
 
 exec "$@"

@@ -56,6 +56,14 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    /*
+    | URL of the Next.js web application (membership application form, club admin).
+    | Read via config(), as env() returns null in app code once the config is cached.
+    */
+    'web_application_url' => rtrim(env('WEB_APPLICATION_URL', 'https://app.vereinfacht.digital'), '/'),
+
+    'club_admin_login_path' => env('CLUB_ADMIN_LOGIN_PATH', '/admin/login'),
+
     'asset_url' => env('ASSET_URL'),
 
     /*

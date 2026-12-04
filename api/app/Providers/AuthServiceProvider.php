@@ -30,7 +30,7 @@ class AuthServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // Implicitly grant "super admin" role all permissions
+        // Implicitly grant super admins (users.is_super_admin) all permissions
         Gate::before(static function ($user) {
             if ($user instanceof User && $user->isSuperAdmin()) {
                 return true;

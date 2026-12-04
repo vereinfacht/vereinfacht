@@ -3,7 +3,7 @@
 namespace App\JsonApi\V1\Users;
 
 use Closure;
-use Spatie\Permission\Models\Role;
+use App\Models\User;
 use Illuminate\Validation\Rule;
 use LaravelJsonApi\Validation\Rule as JsonApiRule;
 use LaravelJsonApi\Laravel\Http\Requests\ResourceRequest;
@@ -15,7 +15,9 @@ class UserRequest extends ResourceRequest
      */
     public function rules(): array
     {
-        $userId = $this->model()?->id;
+        /** @var User|null $target */
+        $target = $this->model();
+        $isSharedAccount = $this->isSharedAccount($target);
 
         return [
             'name' => ['required', 'string', 'min:2', 'max:255'],
@@ -24,34 +26,57 @@ class UserRequest extends ResourceRequest
                 'string',
                 'email',
                 'max:255',
-                Rule::unique('users')->ignore($userId)
+                Rule::unique('users')->ignore($target?->id),
+                ...($isSharedAccount ? [$this->emailIsUnchanged($target)] : []),
             ],
-            'password' => [
-                $this->isCreating() ? 'required' : 'nullable',
-                'string',
-                'min:8',
-                'max:255'
-            ],
+            'password' => $isSharedAccount
+                ? ['prohibited']
+                : [
+                    $this->isCreating() ? 'required' : 'nullable',
+                    'string',
+                    'min:8',
+                    'max:255'
+                ],
             'preferredLocale' => ['required', 'string', 'max:2', 'in:en,de'],
             'club' => [$this->isCreating() ? 'required' : 'nullable', JsonApiRule::toOne()],
-            'roles' => ['required', JsonApiRule::toMany(), $this->superAdminRoleIsNotAssigned()],
+            'roles' => [
+                'required',
+                JsonApiRule::toMany(),
+                ...($target ? [$this->targetBelongsToCurrentClub($target)] : []),
+            ],
         ];
     }
 
     /**
-     * The super admin role may never be attached to a user via the API.
+     * Accounts that also belong to other clubs are shared: their credentials
+     * may only be changed by the user themself.
      */
-    private function superAdminRoleIsNotAssigned(): Closure
+    private function isSharedAccount(?User $target): bool
     {
-        return function (string $attribute, mixed $value, Closure $fail) {
-            $roleIds = collect($value)->pluck('id')->filter()->all();
+        if (!$target || $this->user()?->is($target)) {
+            return false;
+        }
 
-            $hasSuperAdmin = Role::whereIn('id', $roleIds)
-                ->where('name', 'super admin')
-                ->exists();
+        return $target->belongsToOtherClubs(getPermissionsTeamId());
+    }
 
-            if ($hasSuperAdmin) {
-                $fail('The super admin role cannot be assigned via the API.');
+    private function emailIsUnchanged(User $target): Closure
+    {
+        return function (string $attribute, mixed $value, Closure $fail) use ($target) {
+            if ($value !== $target->email) {
+                $fail('The email of a user who also belongs to other clubs cannot be changed.');
+            }
+        };
+    }
+
+    /**
+     * Roles are always synced within the current club, so the user must be part of it.
+     */
+    private function targetBelongsToCurrentClub(User $target): Closure
+    {
+        return function (string $attribute, mixed $value, Closure $fail) use ($target) {
+            if (!$target->belongsToClub(getPermissionsTeamId())) {
+                $fail('The user does not belong to the current club.');
             }
         };
     }

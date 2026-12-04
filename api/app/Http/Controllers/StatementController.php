@@ -15,11 +15,17 @@ class StatementController extends Controller
 
     public function import(ImportStatementsRequest $request)
     {
-        $financeAccount = FinanceAccount::find($request->input('financeAccountId'));
+        // This route is not handled by the JSON:API server, so the ClubScope is
+        // not applied here: always restrict the lookup to the current club.
+        $financeAccount = FinanceAccount::query()
+            ->where('club_id', getPermissionsTeamId())
+            ->find($request->input('financeAccountId'));
 
         if (!$financeAccount) {
             return response()->json(['error' => 'Finance account not found'], 404);
         }
+
+        $this->authorize('view', $financeAccount);
 
         try {
             $action = $this->fileImport->execute($request->file('file'), $financeAccount);
