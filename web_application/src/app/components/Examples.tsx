@@ -18,6 +18,8 @@ import { Button } from '@/app/components/ui/button';
 import { User } from 'lucide-react';
 import { Checkbox } from './ui/checkbox';
 import { Dropdown } from './Input/Dropdown';
+import { Label } from '@/app/components/ui/label';
+import { RadioGroup, RadioGroupItem } from '@/app/components/ui/radio-group';
 
 import {
     Combobox,
@@ -44,12 +46,13 @@ export default function Examples() {
     const [sections, setSections] = useState<Record<string, any>[]>([]);
     const btnClass = 'flex flex-row items-center gap-4';
     const labelClass = 'text-textPrimary text-sm font-bold';
+    const radioItemClass = 'flex items-center gap-3';
 
     const [value, setValue] = useState<(typeof sportsOptions)[number] | null>(
         null,
     );
     const anchor = useComboboxAnchor();
-
+    const [selected, setSelected] = useState('comfortable');
     return (
         <>
             <MultipleSections
@@ -437,16 +440,93 @@ export default function Examples() {
                 </div>
 
                 {/* checkbox */}
-                <div>
-                    <label className={labelClass}>
+                <div className="flex flex-col gap-2">
+                    <label htmlFor="sports-combobox" className={labelClass}>
                         <span>Checkbox</span>
                     </label>
-                    <Checkbox />
-                    <label className={labelClass}>
-                        <span>Checkbox - Disabled</span>
+                    <div className={radioItemClass}>
+                        <Checkbox id="checkbox-default" />
+                        <Label htmlFor="checkbox-default">Default</Label>
+                    </div>
+
+                    <div className={radioItemClass}>
+                        <Checkbox id="checkbox-disabled" disabled />
+                        <Label htmlFor="checkbox-disabled">Disabled</Label>
+                    </div>
+
+                    <div className={radioItemClass}>
+                        <Checkbox
+                            id="checkbox-disabled-checked"
+                            defaultChecked
+                            disabled
+                        />
+                        <Label htmlFor="checkbox-disabled-checked">
+                            Disabled and checked
+                        </Label>
+                    </div>
+                </div>
+
+                {/* radio buttons */}
+                <div className="flex flex-col gap-2">
+                    <label htmlFor="sports-combobox" className={labelClass}>
+                        <span>Radio Button</span>
                     </label>
-                    <Checkbox disabled />
-                    <Checkbox defaultChecked disabled />
+                    <RadioGroup
+                        className="w-fit"
+                        value={selected}
+                        onValueChange={setSelected}
+                    >
+                        <div className={radioItemClass}>
+                            <RadioGroupItem
+                                id="radio-default"
+                                value="default"
+                            />
+                            <Label htmlFor="radio-default">Default</Label>
+                        </div>
+
+                        <div className={radioItemClass}>
+                            <RadioGroupItem
+                                id="radio-comfortable"
+                                value="comfortable"
+                            />
+                            <Label htmlFor="radio-comfortable">
+                                Comfortable
+                            </Label>
+                        </div>
+
+                        <div className={radioItemClass}>
+                            <RadioGroupItem
+                                id="radio-compact"
+                                value="compact"
+                            />
+                            <Label htmlFor="radio-compact">Compact</Label>
+                        </div>
+                    </RadioGroup>
+
+                    <p>Selected value: {selected}</p>
+
+                    <RadioGroup defaultValue="checked">
+                        <div className={radioItemClass}>
+                            <RadioGroupItem
+                                id="radio-disabled-checked"
+                                value="checked"
+                                disabled
+                            />
+                            <Label htmlFor="radio-disabled-checked">
+                                Disabled and checked
+                            </Label>
+                        </div>
+                    </RadioGroup>
+
+                    <RadioGroup disabled>
+                        <div className={radioItemClass}>
+                            <RadioGroupItem
+                                id="radio-disabled"
+                                value="disabled"
+                            />
+                            <Label htmlFor="radio-disabled">Disabled</Label>
+                        </div>
+                    </RadioGroup>
                 </div>
             </div>
         </>
