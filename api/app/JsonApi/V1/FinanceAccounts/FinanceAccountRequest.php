@@ -2,6 +2,7 @@
 
 namespace App\JsonApi\V1\FinanceAccounts;
 
+use Closure;
 use App\Enums\FinanceAccountTypeEnum;
 use Illuminate\Validation\Rule;
 use LaravelJsonApi\Laravel\Http\Requests\ResourceRequest;
@@ -39,9 +40,31 @@ class FinanceAccountRequest extends ResourceRequest
             ],
             'deletedAt' => [
                 'nullable',
-                JsonApiRule::dateTime()
+                JsonApiRule::dateTime(),
+                $this->deactivationIsAllowed(),
             ],
         ];
     }
 
+    /**
+     * Finance accounts cannot be deleted via the API; deactivating (soft deleting) or
+     * reactivating them via deletedAt therefore requires the delete permission.
+     */
+    private function deactivationIsAllowed(): Closure
+    {
+        return function (string $attribute, mixed $value, Closure $fail) {
+            $financeAccount = $this->model();
+
+            if (!$financeAccount) {
+                return;
+            }
+
+            $isDeactivated = $financeAccount->deleted_at !== null;
+            $shouldBeDeactivated = filled($value);
+
+            if ($isDeactivated !== $shouldBeDeactivated && !$this->user()?->can('delete', $financeAccount)) {
+                $fail('You are not allowed to deactivate or reactivate this finance account.');
+            }
+        };
+    }
 }

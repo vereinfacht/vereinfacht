@@ -11,7 +11,9 @@ use Filament\Actions\EditAction;
 use Filament\Resources\Resource;
 use Illuminate\Support\Facades\Hash;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Toggle;
 use App\Actions\User\WelcomeClubAdmin;
+use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
@@ -65,6 +67,11 @@ class UserResource extends Resource
                     ->dehydrateStateUsing(fn($state) => Hash::make($state))
                     ->dehydrated(fn($state) => filled($state))
                     ->required(fn(string $context): bool => $context === 'create'),
+                Toggle::make('is_super_admin')
+                    ->label(__('user.is_super_admin'))
+                    ->helperText(__('user.is_super_admin_help'))
+                    // Prevent super admins from accidentally locking themselves out.
+                    ->disabled(fn(?User $record): bool => $record?->is(auth()->user()) ?? false),
                 DateTimePicker::make('updated_at')
                     ->label(__('validation.attributes.updated_at'))
                     ->disabled(),
@@ -83,6 +90,10 @@ class UserResource extends Resource
                     ->sortable(),
                 TextColumn::make('email')
                     ->searchable()
+                    ->sortable(),
+                IconColumn::make('is_super_admin')
+                    ->label(__('user.is_super_admin'))
+                    ->boolean()
                     ->sortable(),
             ])
             ->filters([

@@ -171,9 +171,7 @@ class MembershipApplicationTest extends TestCase
     public function test_api_can_apply_for_membership(): void
     {
         $membership = $this->createCompletedMembership();
-        setPermissionsTeamId($membership->club);
-        $user = User::factory()->create();
-        $user->assignRole('super admin');
+        $user = $this->makeSuperAdmin(User::factory()->create());
 
         $data = [
             'type' => 'memberships',

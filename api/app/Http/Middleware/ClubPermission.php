@@ -6,7 +6,7 @@ use Closure;
 use App\Models\Club;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Contracts\Auth\authenticatable;
+use Illuminate\Contracts\Auth\Authenticatable;
 
 class ClubPermission
 {
@@ -17,7 +17,9 @@ class ClubPermission
         if (!empty($authenticable)) {
             $clubId = $this->getCurrentPermissionsClubId($authenticable);
 
-            if (!$clubId) {
+            // Super admins are global and may use the API without belonging to a club
+            // (e.g. the e2e suite's API token). ClubScope does not restrict them.
+            if (!$clubId && !$this->isSuperAdmin($authenticable)) {
                 return abort(403);
             }
 
@@ -25,6 +27,11 @@ class ClubPermission
         }
 
         return $next($request);
+    }
+
+    protected function isSuperAdmin(Authenticatable $authenticatable): bool
+    {
+        return $authenticatable instanceof User && $authenticatable->isSuperAdmin();
     }
 
     protected function getCurrentPermissionsClubId(Authenticatable $authenticatable)

@@ -24,10 +24,6 @@ class UserRepository
 
         $user->update(collect($userData)->except(['club', 'roles'])->toArray());
 
-        if (!$clubId && $user->clubs()->exists()) {
-            $clubId = $user->clubs()->first()->id;
-        }
-
         if ($clubId) {
             $this->assignRolesToUser($user, $clubId, $roleIds, true);
         }
@@ -59,6 +55,7 @@ class UserRepository
             $roleNames = Role::whereIn('id', $roleIds)->pluck('name');
         }
 
+        $previousTeamId = getPermissionsTeamId();
         setPermissionsTeamId($clubId);
 
         try {
@@ -70,7 +67,10 @@ class UserRepository
                 }
             }
         } finally {
-            setPermissionsTeamId(null);
+            // Restore the request's club context (instead of clearing it), so later
+            // role lookups do not fall back to the roles of all clubs.
+            setPermissionsTeamId($previousTeamId);
+            $user->unsetRelation('roles');
         }
     }
 }

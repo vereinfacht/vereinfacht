@@ -35,6 +35,8 @@ class MembershipController extends Controller
 
     public function apply(Membership $membership): DataResponse
     {
+        $this->authorize('update', $membership);
+
         try {
             (new ApplyMembershipAction)->execute($membership);
 

@@ -69,7 +69,8 @@ class UserController extends Controller
             $data = $request->validated();
             $repository = app(UserRepository::class);
 
-            $clubId = $user->clubs()->exists() ? $user->clubs()->first()->id : null;
+            // Roles are always synced within the club the request is acting in.
+            $clubId = getPermissionsTeamId();
             $updatedUser = $repository->updateWithRoles(
                 $user,
                 $data,

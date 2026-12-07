@@ -8,6 +8,7 @@ import { redirect } from 'next/navigation';
 import EditButton from '../components/EditButton';
 import DetailField from '../components/Fields/DetailField';
 import { TextLink } from '@/app/components/TextLink';
+import { getApplyUrl } from '@/utils/apply-url';
 
 interface Props {
     params: LocalizedPageParams;
@@ -34,6 +35,9 @@ export default async function ClubPage({ params }: Props) {
     const { locale } = await params;
     const club = await getClubData(locale);
     const t = await getTranslations();
+    const applyUrl = club.slug
+        ? await getApplyUrl(club.slug, locale)
+        : undefined;
 
     const fields: DetailFieldDef<Club>[] = [
         {
@@ -52,6 +56,7 @@ export default async function ClubPage({ params }: Props) {
             attribute: 'applyUrl',
             label: t('club.apply_url.label'),
             type: 'link',
+            value: applyUrl,
         },
         {
             attribute: 'address',

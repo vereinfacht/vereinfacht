@@ -32,8 +32,7 @@ class FakeClubsSeeder extends Seeder
             ->each(fn($club) => $this->attachPaymentPeriods($club))
             ->each(fn($club) => $this->createClubMemberships($club))
             ->each(fn($club) => $this->attachMembersToDivision($club))
-            ->each(fn($club) => $this->assignClubAdminRole($club))
-            ->each(fn($club) => $this->assignSuperAdminRole($club));
+            ->each(fn($club) => $this->assignClubAdminRole($club));
     }
 
     protected function attachDivisionsToMembershipTypes($club): void
@@ -115,11 +114,5 @@ class FakeClubsSeeder extends Seeder
         User::factory(2)
             ->create()
             ->each(fn($user) => $user->assignRole('club treasurer'));
-    }
-
-    public function assignSuperAdminRole($club): void
-    {
-        setPermissionsTeamId($club);
-        User::where('email', 'hello@vereinfacht.digital')->first()->assignRole('super admin');
     }
 }

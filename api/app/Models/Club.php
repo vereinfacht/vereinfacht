@@ -4,7 +4,6 @@ namespace App\Models;
 
 use App\Classes\Sanitizer;
 use Illuminate\Support\Str;
-use Filament\Facades\Filament;
 use Laravel\Sanctum\HasApiTokens;
 use Filament\Models\Contracts\HasName;
 use App\Models\Behaviors\PrefersLocale;
@@ -70,20 +69,6 @@ class Club extends Authenticatable implements HasAvatar, HasLocalePreference, Ha
             }
             // currently setting tax_account_chart_id to the first TaxAccountChart
             $club->tax_account_chart_id = TaxAccountChart::first()?->id ?? null;
-        });
-
-        self::created(function ($model) {
-            // make our global super admin user a super admin on club creation
-            // see App\Models\User.php: isSuperAdmin() for more information
-            $session_team_id = getPermissionsTeamId() ?? Filament::getTenant()?->id;
-
-            setPermissionsTeamId($model);
-
-            User::whereHas('roles', function ($query) {
-                $query->where('name', 'super admin');
-            })->first()?->assignRole('super admin');
-
-            setPermissionsTeamId($session_team_id);
         });
     }
 
@@ -164,7 +149,7 @@ class Club extends Authenticatable implements HasAvatar, HasLocalePreference, Ha
 
     public function applyUrl(): Attribute
     {
-        $url = env('WEB_APPLICATION_URL', 'https://app.vereinfacht.digital');
+        $url = config('app.web_application_url');
         $url .= '/de/';
         $url .= $this->slug;
         $url .= '/apply';

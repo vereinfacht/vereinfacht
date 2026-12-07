@@ -48,12 +48,12 @@ export default function Examples() {
     const btnClass = 'flex flex-row items-center gap-4';
     const labelClass = 'text-textPrimary text-sm font-bold';
     const radioItemClass = 'flex items-center gap-3';
-
     const [value, setValue] = useState<(typeof sportsOptions)[number] | null>(
         null,
     );
     const anchor = useComboboxAnchor();
     const [selected, setSelected] = useState('comfortable');
+
     return (
         <>
             <MultipleSections

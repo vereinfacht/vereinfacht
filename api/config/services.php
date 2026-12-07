@@ -14,6 +14,15 @@ return [
     |
     */
 
+    /*
+    | Optional key that restricts the public club endpoints (/api/v1/public/...)
+    | to trusted clients like the Next.js web application. Leave empty to keep
+    | them open. Clubs may always use their own API tokens instead.
+    */
+    'public_api' => [
+        'key' => env('PUBLIC_API_KEY'),
+    ],
+
     'mailgun' => [
         'domain' => env('MAILGUN_DOMAIN'),
         'secret' => env('MAILGUN_SECRET'),

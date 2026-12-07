@@ -2,8 +2,6 @@
 
 namespace App\JsonApi\V1\Roles;
 
-use Illuminate\Http\Request;
-use Illuminate\Database\Eloquent\Builder;
 use Spatie\Permission\Models\Role;
 use LaravelJsonApi\Eloquent\Schema;
 use App\JsonApi\Filters\QueryFilter;
@@ -53,13 +51,5 @@ class RoleSchema extends Schema
     public function pagination(): ?Paginator
     {
         return PagePagination::make();
-    }
-
-    /**
-     * The super admin role is never exposed via the API.
-     */
-    public function indexQuery(?Request $request, Builder $query): Builder
-    {
-        return $query->where('name', '!=', 'super admin');
     }
 }

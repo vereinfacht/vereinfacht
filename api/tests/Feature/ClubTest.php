@@ -31,11 +31,8 @@ class ClubTest extends TestCase
 
     public function test_super_admin_can_get_clubs(): void
     {
-        $user = User::factory()->create();
-        $clubs = Club::factory(3)->create()->each(function ($club) use ($user) {
-            setPermissionsTeamId($club);
-            $user->assignRole('super admin');
-        });
+        $user = $this->makeSuperAdmin(User::factory()->create());
+        $clubs = Club::factory(3)->create();
 
         $response = $this
             ->actingAs($user)
@@ -53,8 +50,7 @@ class ClubTest extends TestCase
         $assignedClub = Club::factory()->create();
         $otherClub = Club::factory()->create();
 
-        setPermissionsTeamId($assignedClub);
-        $user->assignRole('super admin');
+        $this->makeSuperAdmin($user, $assignedClub);
 
         $panel = \Filament\Facades\Filament::getPanel('admin');
 
@@ -83,11 +79,8 @@ class ClubTest extends TestCase
 
     public function test_super_admin_can_get_clubs_filtered_by_slug(): void
     {
-        $user = User::factory()->create();
-        $clubs = Club::factory(3)->create()->each(function ($club) use ($user) {
-            setPermissionsTeamId($club);
-            $user->assignRole('super admin');
-        });
+        $user = $this->makeSuperAdmin(User::factory()->create());
+        $clubs = Club::factory(3)->create();
         $firstClub = $clubs->first();
 
         $response = $this

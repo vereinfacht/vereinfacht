@@ -71,11 +71,9 @@ export default function UsersTable({ users }: Props) {
                             <Badge
                                 key={role.name}
                                 variant={
-                                    role.name === 'super admin'
-                                        ? 'primary'
-                                        : role.name === 'club admin'
-                                          ? 'secondary'
-                                          : 'default'
+                                    role.name === 'club admin'
+                                        ? 'secondary'
+                                        : 'default'
                                 }
                             >
                                 {t(`role.${role.name}`)}

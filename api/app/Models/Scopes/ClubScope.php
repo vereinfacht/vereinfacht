@@ -68,6 +68,9 @@ class ClubScope implements Scope
                 $query->where('model_has_roles.club_id', $clubId);
             });
 
+            // Super admins are never visible to club users, in any way.
+            $builder->where($model->qualifyColumn('is_super_admin'), false);
+
             return;
         }
 

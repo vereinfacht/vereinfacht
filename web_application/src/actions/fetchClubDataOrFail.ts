@@ -10,8 +10,12 @@ export async function fetchClubDataOrFail(
     slug: string,
     lang: string,
 ): Promise<Club> {
-    clubApi.setLocale(lang);
-    const response = await clubApi.findClubBySlug<JsonApiClub>(slug);
+    const response = await clubApi.findClubBySlug<JsonApiClub>(slug, lang);
+
+    if (!response) {
+        notFound();
+    }
+
     const clubs = deserialize<Club>(response);
 
     if (!clubs || !Array.isArray(clubs) || clubs.length <= 0) {

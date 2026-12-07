@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\Statement;
+use Illuminate\Validation\Rule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Contracts\Validation\ValidationRule;
 
@@ -30,7 +31,11 @@ class ImportStatementsRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'financeAccountId' => ['required', 'string', 'exists:finance_accounts,id'],
+            'financeAccountId' => [
+                'required',
+                'string',
+                Rule::exists('finance_accounts', 'id')->where('club_id', getPermissionsTeamId()),
+            ],
             'file' => ['required', 'file', 'mimes:txt,sta,mta,mt940,xml'],
         ];
     }

@@ -52,7 +52,6 @@ class DemoClubSeeder extends Seeder
         $fakeClubsSeeder->createClubMemberships($club);
         $fakeClubsSeeder->attachMembersToDivision($club);
         $fakeClubsSeeder->assignClubAdminRole($club, "Jane Doe");
-        $fakeClubsSeeder->assignSuperAdminRole($club);
     }
 
     protected function attachDivisionsToMembershipTypes(Club $club): void
