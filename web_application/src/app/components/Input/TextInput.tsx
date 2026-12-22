@@ -1,64 +1,104 @@
 'use client';
 
-import { ChangeEvent, forwardRef, HTMLProps, ReactNode, useRef } from 'react';
-import InputIcon from './InputIcon';
-import InputLabel from './InputLabel';
-import styles from './TextInput.module.css';
-import HelpText from '../HelpText';
+import * as React from 'react';
 
-export interface TextInputProps extends HTMLProps<HTMLInputElement> {
+import { cn } from '@/utils/shadcn';
+import HelpText from '../HelpText';
+import { Field, FieldLabel } from '../ui/field';
+import { Input } from '../ui/input';
+import {
+    InputGroup,
+    InputGroupInput,
+    InputGroupAddon,
+} from '../ui/input-group';
+
+export type TextInputProps = React.ComponentPropsWithoutRef<typeof Input> & {
     id: string;
     label?: string;
     help?: string;
-    icon?: ReactNode;
+    icon?: React.ReactNode;
+    error?: string[];
     'data-cy'?: string;
-    onChange?: (event: ChangeEvent<HTMLInputElement>) => void;
-}
+};
 
-export default forwardRef<HTMLInputElement, TextInputProps>(function TextInput(
-    { type = 'text', onChange: onChangeHandler, label, help, icon, ...props },
-    forwardedRef,
-) {
-    const ref = useRef<HTMLInputElement | null>(null);
-    const inputRef = forwardedRef ?? ref;
+const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>(
+    function TextInput(
+        {
+            id,
+            label,
+            help,
+            icon,
+            disabled,
+            required,
+            error,
+            'data-cy': dataCy,
+            ...props
+        },
+        ref,
+    ) {
+        const invalid = Boolean(error?.length);
 
-    function onChange(event: ChangeEvent<HTMLInputElement>) {
-        if (!onChangeHandler) {
-            return;
-        }
+        const helperId = `${id}-helper`;
 
-        onChangeHandler(event);
-    }
+        const inputProps = {
+            ...props,
+            id,
+            disabled,
+            required,
+            ref,
+            'data-cy': dataCy ?? id,
+        };
 
-    const classes = [
-        'appearance-none bg-slate-300 w-full h-12 p-3 rounded-md shadow-input outline-hidden focus:ring-3 focus:ring-2 focus:ring-slate-600 placeholder:text-slate-600',
-        props.className ? props.className : '',
-        props.disabled ? 'bg-slate-400' : '',
-        type === 'date' ? styles.noIcon : '',
-    ];
+        return (
+            <Field
+                data-invalid={invalid || undefined}
+                data-disabled={disabled || undefined}
+                className="gap-2"
+            >
+                {label && (
+                    <FieldLabel
+                        htmlFor={id}
+                        className={cn(
+                            'text-textPrimary text-sm font-medium',
+                            'group-data-invalid/form-field:text-textError',
+                            invalid && 'text-textError',
+                            disabled && 'text-textDisabled',
+                        )}
+                    >
+                        {label}
+                    </FieldLabel>
+                )}
 
-    return (
-        <div className="flex flex-col items-start">
-            {label ? (
-                <InputLabel
-                    forInput={props.id}
-                    value={label}
-                    required={props.required}
-                />
-            ) : null}
-            <div className="relative mt-1 w-full">
-                <input
-                    {...props}
-                    type={type}
-                    className={classes.join(' ')}
-                    ref={inputRef}
-                    onChange={onChange}
-                    data-cy={props['data-cy'] ?? props.id}
-                    aria-required={props.required}
-                />
-                <InputIcon type={type} icon={icon} />
-            </div>
-            {help != null && <HelpText text={help} className="mt-0.5" />}
-        </div>
-    );
-});
+                {icon ? (
+                    <InputGroup className="group-data-invalid/form-field:border-textError">
+                        <InputGroupInput {...inputProps} />
+
+                        <InputGroupAddon
+                            align="inline-end"
+                            className="text-iconSecondary"
+                        >
+                            {icon}
+                        </InputGroupAddon>
+                    </InputGroup>
+                ) : (
+                    <Input
+                        {...inputProps}
+                        className={cn(
+                            'group-data-invalid/form-field:border-textError',
+                            inputProps.className,
+                        )}
+                    />
+                )}
+
+                {help != null && (
+                    <div id={helperId}>
+                        <HelpText text={help} className="text-textSecondary" />
+                    </div>
+                )}
+            </Field>
+        );
+    },
+);
+
+export { TextInput };
+export default TextInput;

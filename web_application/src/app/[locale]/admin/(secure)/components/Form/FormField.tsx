@@ -1,6 +1,7 @@
 'use client';
 
-import { PropsWithChildren } from 'react';
+import { PropsWithChildren, useId } from 'react';
+import { cn } from '@/utils/shadcn';
 import Error from '../Fields/Error';
 
 interface Props extends PropsWithChildren {
@@ -8,11 +9,22 @@ interface Props extends PropsWithChildren {
 }
 
 export default function FormField({ errors, children }: Props) {
-    const uniqueAriaId = `form-field-${Math.random().toString(36).substring(2, 15)}`;
+    const uniqueAriaId = useId();
+    const invalid = Boolean(errors?.length);
 
     return (
-        <div className="flex w-full flex-col gap-1">
+        <div
+            className={cn(
+                'flex w-full flex-col gap-1',
+                invalid && [
+                    '[&_label]:text-textError!',
+                    '[&_input]:border-textError!',
+                    '**:data-[slot=input-group]:border-textError!',
+                ],
+            )}
+        >
             {children}
+
             {errors &&
                 errors.length > 0 &&
                 errors.map((error, index) => (
