@@ -83,6 +83,22 @@ export default function AttachDivisionsForm({
         });
     }
 
+    function getDivisionError(count: number) {
+        if (count < minimumNumberOfDivisions) {
+            return t('application.division_selection_too_few', {
+                count: minimumNumberOfDivisions - count,
+            });
+        }
+        if (
+            typeof maximumNumberOfDivisions === 'number' &&
+            count > maximumNumberOfDivisions
+        ) {
+            return t('application.division_selection_too_many', {
+                count: count - maximumNumberOfDivisions,
+            });
+        }
+    }
+
     const handleFormSubmit = (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         setHasTriedSubmit(true);
@@ -90,16 +106,14 @@ export default function AttachDivisionsForm({
         const selectedDivisionIdsPerMember =
             getSelectedDivisionIdsByMember(formData);
 
-        const hasTooFewDivisions = selectedDivisionIdsPerMember.some(
-            (selectedIds) => selectedIds.length < minimumNumberOfDivisions,
+        const firstInvalidMember = selectedDivisionIdsPerMember.findIndex(
+            (selectedIds) => getDivisionError(selectedIds.length),
         );
-        const hasTooManyDivisions =
-            typeof maximumNumberOfDivisions === 'number' &&
-            selectedDivisionIdsPerMember.some(
-                (selectedIds) => selectedIds.length > maximumNumberOfDivisions,
-            );
 
-        if (hasTooFewDivisions || hasTooManyDivisions) {
+        if (firstInvalidMember !== -1) {
+            document
+                .getElementById(`members.${firstInvalidMember}.divisions`)
+                ?.focus();
             return;
         }
 
@@ -179,10 +193,6 @@ export default function AttachDivisionsForm({
         });
 
         setTotalDivisionCosts(sum);
-
-        if (!hasTriedSubmit) {
-            return;
-        }
     }
 
     function getMemberDivisionOptions(member: FormMember): Option[] {
@@ -252,6 +262,13 @@ export default function AttachDivisionsForm({
                                     onChange={handleChange}
                                     options={memberOptions}
                                     help={divisionsHelpText}
+                                    error={
+                                        hasTriedSubmit
+                                            ? getDivisionError(
+                                                  memberSelectedIds.length,
+                                              )
+                                            : undefined
+                                    }
                                     required={requiresDivisionSelection}
                                     label={
                                         <InputLabel
