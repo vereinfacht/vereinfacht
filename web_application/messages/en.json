@@ -36,6 +36,8 @@
         "division_selection_help_exact": "Please select {count} division(s) per person.",
         "division_selection_help_min_only": "Please select at least {min} division(s) per person.",
         "division_selection_help_with_max": "Please select at least {min} and at most {max} division(s) per person.",
+        "division_selection_too_few": "Select {count, plural, one {# more division} other {# more divisions}}.",
+        "division_selection_too_many": "Remove {count, plural, one {# division} other {# divisions}}.",
         "division_text": "If marked, the selection of certain divisions may incur additional monthly charges.",
         "header_subline": "Become a member",
         "headline_billing": "Billing information",

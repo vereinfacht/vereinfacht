@@ -1,6 +1,6 @@
 'use client';
 
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { sortByKey } from '@/utils/objects';
 import { Label } from '@/app/components/ui/label';
 import HelpText from '../HelpText';
@@ -23,6 +23,7 @@ interface Props {
     options: Option[];
     label?: ReactNode;
     help?: string;
+    error?: string;
     defaultValue?: Option[];
     onChange?: (selected: Option[]) => void;
     required?: boolean;
@@ -37,6 +38,7 @@ export default function MultiselectInput({
     options,
     label,
     help,
+    error,
     defaultValue,
     onChange,
     required = false,
@@ -44,6 +46,7 @@ export default function MultiselectInput({
     const [selected, setSelected] = useState<Option[]>(defaultValue ?? []);
     const onChangeRef = useRef(onChange);
     const anchor = useComboboxAnchor();
+    const descriptionId = useId();
 
     useEffect(() => {
         onChangeRef.current = onChange;
@@ -94,7 +97,14 @@ export default function MultiselectInput({
                         ))}
                     </ComboboxValue>
 
-                    <ComboboxChipsInput id={name} aria-required={required} />
+                    <ComboboxChipsInput
+                        id={name}
+                        aria-required={required}
+                        aria-invalid={error ? true : undefined}
+                        aria-describedby={
+                            help || error ? descriptionId : undefined
+                        }
+                    />
                 </ComboboxChips>
 
                 <ComboboxContent anchor={anchor}>
@@ -113,7 +123,16 @@ export default function MultiselectInput({
                 </ComboboxContent>
             </Combobox>
 
-            {help && <HelpText text={help} className="mt-1" />}
+            {(help || error) && (
+                <div id={descriptionId}>
+                    {help && <HelpText text={help} className="mt-1" />}
+                    {error && (
+                        <p role="alert" className="mt-1 text-sm text-red-700">
+                            {error}
+                        </p>
+                    )}
+                </div>
+            )}
 
             {selected.map((option, index) => (
                 <input
